@@ -13,13 +13,17 @@ RUN  export DEBIAN_FRONTEND=noninteractive && export TZ=Europe/London && apt-get
         python-is-python3 \
         python3-numpy \
         python3-nibabel \
-        python3-pydicom
+        python3-pydicom \
+        tzdata \
+        ca-certificates
 
 
+RUN ln -snf /usr/share/zoneinfo/Europe/London  /etc/localtime && dpkg-reconfigure -f noninteractive tzdata
 # Download NiftyReg
-# RUN cd /opt && \
-#     git clone https://github.com/KCL-BMEIS/niftyreg.git niftyreg
-COPY niftyreg /opt/niftyreg
+#RUN cd /opt && \
+# RUN cd /opt && git clone git@github.com:KCL-BMEIS/niftyreg.git niftyreg
+RUN cd /opt && git clone https://github.com/KCL-BMEIS/niftyreg.git
+#COPY niftyreg /opt/niftyreg
 
 # Install NiftyReg
 RUN cd /opt/niftyreg && \
@@ -61,8 +65,9 @@ RUN rm -r /opt/niftyreg && \
 # Copy the required script to run the defacing
 
 ADD run.sh /usr/local/bin
-ADD run_test.sh /usr/local/bin
-RUN chmod 775 /usr/local/bin/run.sh /usr/local/bin/run_test.sh
+#ADD run_test.sh /usr/local/bin
+RUN chmod 775 /usr/local/bin/run.sh
+# /usr/local/bin/run_test.sh
 
 ADD nifti_to_dicom.py /
 
