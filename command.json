@@ -1,0 +1,140 @@
+{
+  "name": "AI4VBH-deface (based on NiftyReg)",
+  "label": "AI4VBH-deface (based on NiftyReg)",
+  "description": "Module to deface head image based on segmentation propagation and image smoothing.",
+  "version": "2.0",
+  "schema-version": "1.0",
+  "info-url": "None",
+  "image": "int-cme01.isd.kcl.ac.uk/xnat/ai4vbh_defacing_dicom:dev",
+  "type": "docker",
+  "command-line": "run.sh /input",
+  "mounts": [
+    {
+      "name": "files-in-nii",
+      "writable": false,
+      "path": "/input/input_nii"
+    },
+    {
+      "name": "files-in-dicom",
+      "writable": false,
+      "path": "/input/input_dcm"
+    },
+    {
+      "name": "output-mount-nii",
+      "writable": true,
+      "path": "/output/output_nii"
+    },
+    {
+      "name": "output-mount-dicom",
+      "writable": true,
+      "path": "/output/output_dcm"
+    }
+  ],
+  "environment-variables": {},
+  "ports": {},
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "defaced-output",
+      "description": "The input image has been defaced",
+      "required": true,
+      "mount": "output-mount-nii"
+    },
+        {
+      "name": "defaced-dicom-output",
+      "description": "The input image has been defaced",
+      "required": true,
+      "mount": "output-mount-dicom",
+      "path": null,
+      "glob": null
+    }
+  ],
+  "xnat": [
+    {
+      "name": "AI4VBH-defacing",
+      "label": null,
+      "description": "Run the defacing processing from a Scan",
+      "contexts": [
+        "xnat:imageScanData"
+      ],
+       "external-inputs": [
+        {
+          "name": "scan",
+          "label": null,
+          "description": "Input scan",
+          "type": "Scan",
+          "matcher": "'NIFTI' in @.resources[*].label",
+          "provides-files-for-command-mount": "files-in",
+          "required": true,
+          "load-children": true
+        }
+      ],
+      "derived-inputs": [
+
+        {
+          "name": "input-scan-id",
+          "label": null,
+          "description": "The input scan's id",
+          "type": "string",
+          "required": true,
+          "load-children": true,
+          "derived-from-wrapper-input": "scan",
+          "derived-from-xnat-object-property": "id"
+        },
+        {
+          "name": "scan-niftis",
+          "label": null,
+          "description": "Resource containing NIFTI files",
+          "type": "Resource",
+          "matcher": "@.label  =~ /(NIFTI)/i",
+          "default-value": null,
+          "required": true,
+          "provides-files-for-command-mount": "files-in-nii",
+          "load-children": true,
+          "derived-from-wrapper-input": "scan",
+          "multiple": false
+        },
+        {
+          "name": "scan-dicoms",
+          "description": "Resource containing DICOM files",
+          "type": "Resource",
+          "matcher": "@.label  =~ /(DICOM)/i",
+          "required": true,
+          "provides-files-for-command-mount": "files-in-dicom",
+          "load-children": true,
+          "derived-from-wrapper-input": "scan",
+          "multiple": false
+        }
+      ],
+      "output-handlers": [
+
+        {
+          "name": "defaced",
+          "accepts-command-output": "defaced-output",
+          "via-wrapup-command": null,
+          "as-a-child-of": "scan",
+          "type": "Resource",
+          "label": "NIFTI_DEFACED_#input-scan-id#",
+          "tags": []
+        },
+        {
+          "name": "defaced-dicom",
+          "accepts-command-output": "defaced-dicom-output",
+          "via-wrapup-command": null,
+          "as-a-child-of": "scan",
+          "type": "Resource",
+          "label": "DICOM_DEFACED_#input-scan-id#",
+          "format": null,
+          "description": null,
+          "content": null,
+          "tags": []
+        }
+      ]
+    }
+  ],
+  "reserve-memory": 6000,
+  "container-labels": {},
+  "generic-resources": {},
+  "ulimits": {},
+  "visibility": "private"
+}
