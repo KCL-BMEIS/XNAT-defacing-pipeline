@@ -4,7 +4,7 @@ Updated ai4vbh XNAT Defacing Pipeline.
 
 Defaces Nifti files then converts back to DICOM files. Assumes original DICOM files exist.
 
-This uses Niftyreg to deface.
+This uses Niftyreg to deface: https://github.com/KCL-BMEIS/niftyreg
 
 Output are scan-level resources NIFTI_DEFACED and DICOM_DEFACED
 
