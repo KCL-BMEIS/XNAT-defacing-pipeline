@@ -12,7 +12,7 @@ Limited testing done. The conversion back to DICOM requires testing before deplo
 
 To build:
 
-`docker build --build-arg now="$(date +%d-%m-%Y)" -t int-cme01.isd.kcl.ac.uk/xnat/ai4vbh_defacing_dicom:dev .`
+`docker build --build-arg now="$(date +%d-%m-%Y)" -t xnat/ai4vbh_defacing_dicom:dev .`
 
 **Possible issues with nifti_to_dicom.py:**
 
